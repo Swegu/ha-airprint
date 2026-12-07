@@ -145,16 +145,25 @@ print(json.dumps(out))
 resolve() {
 	case "$1" in
 	dnssd://*)
-		local service=${1#dnssd://}
-		service=${service%%._*}
-		timeout 6 avahi-browse -rtp _pdl-datastream._tcp 2>/dev/null |
+		local rest=${1#dnssd://}
+		local service=${rest%%._*}
+		local stype="_${rest#*._}"
+		stype=${stype%%.local*}
+		[ -n "${stype}" ] || stype="_pdl-datastream._tcp"
+		timeout 6 avahi-browse -rtp "${stype}" 2>/dev/null |
 			awk -F';' -v name="${service}" '$1 == "=" && $3 == "IPv4" && $4 == name { print $8 "\t" $9; exit }'
 		;;
-	socket://*)
-		local hostport=${1#socket://}
+	socket://*|ipp://*|ipps://*)
+		local scheme=${1%%://*}
+		local hostport=${1#*://}
 		hostport=${hostport%%/*}
 		local port=${hostport##*:}
-		[ "${port}" = "${hostport}" ] && port=9100
+		if [ "${port}" = "${hostport}" ]; then
+			case "${scheme}" in
+			ipp|ipps) port=631 ;;
+			*) port=9100 ;;
+			esac
+		fi
 		printf '%s\t%s\n' "${hostport%%:*}" "${port}"
 		;;
 	esac

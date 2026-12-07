@@ -27,7 +27,21 @@
 
 If your printer already does AirPrint, you don't need this — print to it directly.
 
-If it doesn't, and you have been keeping a computer switched on so that everyone can print, this replaces it. Any printer reachable on your network over **port 9100 (socket) or 515 (LPD)** will work.
+If it doesn't, and you have been keeping a computer switched on so that everyone can print, this replaces it. Any printer reachable on your network over **port 9100 (Raw / PDL Datastream), IPP (631), or LPD (515)** will work.
+
+## Printer settings required
+
+Open your printer's web interface (`http://<printer-ip>`) and verify these network settings are enabled:
+
+| Setting | Required? | Why |
+| --- | --- | --- |
+| **Bonjour / mDNS** | Recommended | Enables automatic printer discovery (`_pdl-datastream._tcp`, `_ipp._tcp`, `_printer._tcp`) and keeps printing working if the printer's IP changes. Without it, you can still add the printer manually by IP. |
+| **Raw Port 9100 (PDL) / IPP / LPD** | Yes (at least one) | Allows CUPS to send print jobs to the printer. Port 9100 is preferred when available; IPP (`_ipp._tcp`) and LPD (`_printer._tcp`) are also discovered automatically. |
+| **SNMP v1/v2c** (read-only community `public`) | Recommended | Used for **Online** status, **Health** errors (out of paper, jam, door open), **CMYK ink/toner levels**, and **Printed** page count — without waking the printer on port 9100. |
+| **Same LAN / VLAN** | Yes | The printer and Home Assistant must be on the same subnet (or have an mDNS reflector forwarding mDNS across VLANs). |
+
+> [!TIP]
+> On **Epson EcoTank** printers (such as the ET-2860), open `http://<printer-ip>` → **Network** → **Network Services** and make sure **Bonjour**, **IPP** (and/or **Raw Port 9100**), and **SNMP** are turned on.
 
 ## Install
 
