@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 
 PVE_HOST=${PVE_HOST:-pve}
 HA_VMID=${HA_VMID:-100}
-SLUG=local_airprint
+SLUG=local_swegu_airprint
 WHAT=${1:-all}
 
 guest() {
@@ -38,13 +38,13 @@ if [ "${WHAT}" = "all" ] || [ "${WHAT}" = "addon" ]; then
 	echo "==> add-on"
 
 	work=$(mktemp -d)
-	cp -R airprint "${work}/airprint"
+	cp -R swegu_airprint "${work}/swegu_airprint"
 
 	# a local add-on is built on the box; a published image would be pulled instead
-	sed -i.bak '/^image:/d' "${work}/airprint/config.yaml"
-	rm -f "${work}/airprint/config.yaml.bak"
+	sed -i.bak '/^image:/d' "${work}/swegu_airprint/config.yaml"
+	rm -f "${work}/swegu_airprint/config.yaml.bak"
 
-	tar czf "${work}/addon.tgz" -C "${work}" airprint
+	tar czf "${work}/addon.tgz" -C "${work}" swegu_airprint
 	send "${work}/addon.tgz" /mnt/data/supervisor/apps/local
 	rm -rf "${work}"
 
@@ -55,7 +55,7 @@ fi
 if [ "${WHAT}" = "all" ] || [ "${WHAT}" = "integration" ]; then
 	echo "==> integration"
 
-	rm -rf custom_components/airprint/__pycache__
+	rm -rf custom_components/swegu_airprint/__pycache__
 	tar czf /tmp/integration.tgz custom_components
 	send /tmp/integration.tgz /mnt/data/supervisor/homeassistant
 

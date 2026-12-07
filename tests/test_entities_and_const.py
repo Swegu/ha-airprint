@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import types
 
-from custom_components.airprint.binary_sensor import AirPrintOnline, AirPrintProblem
-from custom_components.airprint.const import device_id, device_name, label
-from custom_components.airprint.sensor import (
+from custom_components.swegu_airprint.binary_sensor import (
+    AirPrintOnline,
+    AirPrintProblem,
+)
+from custom_components.swegu_airprint.const import device_id, device_name, label
+from custom_components.swegu_airprint.sensor import (
     AirPrintJobs,
     AirPrintPages,
     AirPrintStatus,

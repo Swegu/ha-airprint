@@ -236,7 +236,7 @@ while true; do
 			if ! grep -qx "nodriver_${QUEUE}" "${NOTIFIED}"; then
 				echo "nodriver_${QUEUE}" >> "${NOTIFIED}"
 				notify "Printer needs a driver" \
-					"**${LABEL}** has no driver, so it cannot print. Add one in the AirPrint add-on's **Drivers** option — see the [README](https://github.com/Swegu/ha-airprint#drivers)." \
+					"**${LABEL}** has no driver, so it cannot print. Add one in the Swegu AirPrint add-on's **Drivers** option — see the [README](https://github.com/Swegu/ha-airprint#drivers)." \
 					"nodriver_${QUEUE}"
 			fi
 		fi
@@ -277,7 +277,7 @@ while true; do
 		grep -qx "new_${ID}" "${NOTIFIED}" && continue
 		echo "new_${ID}" >> "${NOTIFIED}"
 		notify "New printer found" \
-			"**${NAME}** is on your network but is not set up. Add it under Settings → Devices & Services → AirPrint." \
+			"**${NAME}** is on your network but is not set up. Add it under Settings → Devices & Services → Swegu AirPrint." \
 			"new_${ID}"
 	done < <(printf '%s' "${FOUND}" | jq -c '.[]')
 

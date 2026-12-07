@@ -13,8 +13,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - run: |
-          addon=$(yq -r '.version' airprint/config.yaml)
-          integration=$(jq -r '.version' custom_components/airprint/manifest.json)
+          addon=$(yq -r '.version' swegu_airprint/config.yaml)
+          integration=$(jq -r '.version' custom_components/swegu_airprint/manifest.json)
 
           echo "add-on=${addon} integration=${integration}"
 
@@ -32,7 +32,7 @@ jobs:
       - name: They must parse
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          for script in airprint/*.sh scripts/*.sh; do
+          for script in swegu_airprint/*.sh scripts/*.sh; do
             bash -n "${script}"
             shellcheck -S warning "${script}" || true
           done
@@ -58,7 +58,7 @@ jobs:
       - name: The image must build
         uses: docker/build-push-action@v6
         with:
-          context: airprint
+          context: swegu_airprint
           platforms: ${{ matrix.platform }}
           push: false
           cache-from: type=gha,scope=${{ matrix.arch }}
@@ -75,12 +75,12 @@ jobs:
           python-version: "3.13"
 
       - name: It must compile
-        run: python -m compileall -q custom_components/airprint
+        run: python -m compileall -q custom_components/swegu_airprint
 
       - name: Lint and unit tests
         run: |
           pip install --quiet pytest ruff
-          ruff check airprint/api.py custom_components/airprint tests
+          ruff check swegu_airprint/api.py custom_components/swegu_airprint tests
           pytest -q
 
       - uses: home-assistant/actions/hassfest@master

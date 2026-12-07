@@ -1,18 +1,27 @@
 <p align="center">
-  <img src="custom_components/airprint/brand/icon.png" width="128" alt="AirPrint">
+  <img src="custom_components/swegu_airprint/brand/icon.png" width="128" alt="Swegu AirPrint">
 </p>
 
-<h1 align="center">AirPrint for Home Assistant</h1>
+<h1 align="center">Swegu AirPrint for Home Assistant</h1>
 
 <p align="center">
-  Share any network printer as an AirPrint printer, from Home Assistant.
+  Share any network printer as an AirPrint printer from Home Assistant — with Epson ESC/P-R 1.8.8, multi-cartridge CMYK ink/toner sensors, HA button controls, and HA 2026.12+ Supervisor API compatibility.
 </p>
 
 ---
 
-Home Assistant becomes the print server: it advertises your printer over AirPrint, runs the printer's driver, and gives you sensors for toner, page count and whether the thing is out of paper.
+**Swegu AirPrint** is an actively maintained fork of [aaronfagan/ha-airprint](https://github.com/aaronfagan/ha-airprint), built with its own distinct Home Assistant domain (`swegu_airprint`), add-on slug (`swegu_airprint`), status port (`8199`), mDNS service (`_swegu-airprint-status._tcp`), and drivers folder (`/share/swegu_airprint/drivers`) so it can be installed alongside the upstream project without colliding in HACS or Home Assistant.
 
-It works with printers that have **no AirPrint support at all** — including host-based printers that speak no IPP, no PostScript and no PCL, and cannot otherwise be printed to from a phone or tablet.
+> [!NOTE]
+> Both repositories can be installed side-by-side in HACS and the Add-on Store. Because CUPS binds host port `631` (`host_network: true`), only **one** AirPrint add-on should be *running* at a time.
+
+## What's different in Swegu AirPrint
+
+- **Home Assistant 2026.12 / 2027.6+ ready**: Uses Home Assistant's supported Supervisor client (`get_supervisor_client(hass)`) instead of the deprecated `SUPERVISOR_TOKEN` over TCP.
+- **Epson ESC/P-R 1.8.8 built in**: Compiles GPL-2.0+ `epson-inkjet-printer-escpr` 1.8.8 for both `amd64` and `aarch64`, adding out-of-the-box support for newer Epson EcoTank printers such as the **Epson ET-2860**.
+- **Color / multi-cartridge ink & toner sensors**: Walks the full SNMP Printer-MIB supplies table to expose individual sensors per cartridge or ink tank (Black, Cyan, Magenta, Yellow, Drum, etc.).
+- **Home Assistant button controls**: Adds **Print test page**, **Cancel all jobs**, and **Refresh status** buttons per printer device.
+- **Side-by-side installable**: Uses `swegu_airprint` domain/slug, port `8199`, `_swegu-airprint-status._tcp`, and `/share/swegu_airprint/drivers`.
 
 ## Does my printer need this?
 
@@ -22,7 +31,7 @@ If it doesn't, and you have been keeping a computer switched on so that everyone
 
 ## Install
 
-Two pieces: an **add-on** (the print server) and an **integration** (the setup screens and the sensors).
+Two pieces: the **Swegu AirPrint** add-on (the print server) and the **Swegu AirPrint** integration (the setup screens, sensors, and buttons).
 
 **1. Add-on** — Settings → Add-ons → Add-on Store → ⋮ → **Repositories** → add:
 
@@ -30,11 +39,11 @@ Two pieces: an **add-on** (the print server) and an **integration** (the setup s
 https://github.com/Swegu/ha-airprint
 ```
 
-Install **AirPrint** and start it. A prebuilt image is pulled — `amd64` and `aarch64`, nothing is compiled on your machine.
+Install **Swegu AirPrint** and start it. A prebuilt image is pulled — `amd64` and `aarch64`, nothing is compiled on your machine.
 
-**2. Integration** — add this repository to [HACS](https://hacs.xyz) as an Integration, install **AirPrint**, then restart Home Assistant. (Or copy `custom_components/airprint` into your `config` folder and restart.)
+**2. Integration** — add this repository to [HACS](https://hacs.xyz) as an Integration, install **Swegu AirPrint**, then restart Home Assistant. (Or copy `custom_components/swegu_airprint` into your `config` folder and restart.)
 
-**3. Add your printer** — Home Assistant finds the add-on by itself and shows an **AirPrint** card under Settings → Devices & Services. Click **Add**. Your printer is already filled in:
+**3. Add your printer** — Home Assistant finds the add-on automatically and shows a **Swegu AirPrint** card under Settings → Devices & Services. Click **Add**. Your printer is already filled in:
 
 | Field | |
 | --- | --- |
@@ -84,30 +93,9 @@ A `.deb`, a `.ppd` or a vendor `.tar.gz` all work — for a tarball, the package
 
 Any URL works, so **host the driver yourself** if you can. Vendor links are usually version-pinned and break when the vendor ships an update.
 
-**Or drop the file in.** Put a `.deb`, `.ppd` or `.tar.gz` into `/share/airprint/drivers` (Home Assistant's *share* folder, reachable with the Samba or File Editor add-on). It is installed on start.
+**Or drop the file in.** Put a `.deb`, `.ppd` or `.tar.gz` into `/share/swegu_airprint/drivers` (Home Assistant's *share* folder, reachable with the Samba or File Editor add-on). It is installed on start.
 
 If nothing matches your printer, the add-on says so in its log and skips it, rather than setting up a queue that cannot print.
-
-<details>
-<summary><b>Example: a host-based Canon laser</b></summary>
-
-<br>
-
-Canon's imageCLASS / i-SENSYS lasers are host-based, and no free driver drives them. Canon publishes one Linux driver covering the whole family — a single package holds **429 PPDs**, with an arm64 build too.
-
-1. Open Canon's [UFR II/UFRII LT Printer Driver for Linux](https://asia.canon/en/support/0100924010) page and copy the download link for the `.tar.gz`.
-2. Paste it into the printer's **Driver file URL** field when Home Assistant asks for a driver.
-3. Start the add-on. It logs what it installed and the driver it matched:
-
-```
-[airprint] downloading driver linux-UFRII-drv-v630-m17n-10.tar.gz
-[airprint] installing cnrdrvcups-ufr2-uk_6.30-1.10_amd64.deb
-[airprint] Canon MF4800 Series: driver CNRCUPSMF4800ZK.ppd
-```
-
-The PPD for the MF4800 series is `CNRCUPSMF4800ZK.ppd` — **`CNR`**, not the `CNCUPS…` most guides (and some of Canon's own documentation) will tell you.
-
-</details>
 
 ## How it finds your printer
 
@@ -141,11 +129,11 @@ Desktop clients *do* fetch the icon image, and the add-on serves one automatical
 ## Notes
 
 - **Multiple printers** — add as many as you like. Each becomes its own device.
-- **CUPS 3.x** drops the classic driver model that proprietary vendor drivers rely on. The add-on is pinned to Debian bookworm (CUPS 2.4). Not urgent, but worth knowing.
+- **CUPS 3.x** drops the classic driver model that proprietary vendor drivers rely on. The add-on is pinned to Debian bookworm (CUPS 2.4).
 
-## Additional Information
-- Forked from [aaronfagan/ha-airprint](https://github.com/aaronfagan/ha-airprint)
-- [Original Blog Article](https://www.aaronfagan.ca/blog/2026/airprint-for-home-assistant/)
+## Credits & Upstream
+
+- Forked from [aaronfagan/ha-airprint](https://github.com/aaronfagan/ha-airprint) ([Original Blog Article](https://www.aaronfagan.ca/blog/2026/airprint-for-home-assistant/)).
 
 ## Licence
 

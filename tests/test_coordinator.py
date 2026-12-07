@@ -9,7 +9,7 @@ from aiohasupervisor.models import AddonsOptions
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.airprint.coordinator import AirPrintCoordinator
+from custom_components.swegu_airprint.coordinator import AirPrintCoordinator
 
 
 class _FakeResponse:
@@ -34,7 +34,7 @@ class _FakeResponse:
 def _make_coordinator(hass: HomeAssistant, session: MagicMock | None = None) -> AirPrintCoordinator:
     session = session or MagicMock()
     with patch(
-        "custom_components.airprint.coordinator.async_get_clientsession",
+        "custom_components.swegu_airprint.coordinator.async_get_clientsession",
         return_value=session,
     ):
         return AirPrintCoordinator(hass, "127.0.0.1", 8099)
@@ -92,7 +92,7 @@ def test_get_options_and_save_printers_use_supervisor_client():
     client = types.SimpleNamespace(addons=addons)
 
     with patch(
-        "custom_components.airprint.coordinator.get_supervisor_client",
+        "custom_components.swegu_airprint.coordinator.get_supervisor_client",
         return_value=client,
     ) as get_client:
         options = asyncio.run(coordinator.async_get_options())
@@ -143,7 +143,7 @@ def test_supervisor_client_handles_missing_env_key_error():
 
     with (
         patch(
-            "custom_components.airprint.coordinator.get_supervisor_client",
+            "custom_components.swegu_airprint.coordinator.get_supervisor_client",
             side_effect=KeyError("SUPERVISOR"),
         ),
         pytest.raises(RuntimeError, match="Not running under the Home Assistant Supervisor"),

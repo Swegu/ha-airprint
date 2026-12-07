@@ -16,7 +16,7 @@ STATUS_FILE = Path(os.environ.get("AIRPRINT_STATUS_FILE", "/srv/status.json"))
 QUEUES_FILE = Path(os.environ.get("AIRPRINT_QUEUES_FILE", "/tmp/airprint-queues"))
 MONITOR_PID_FILE = Path(os.environ.get("AIRPRINT_MONITOR_PID_FILE", "/run/airprint-monitor.pid"))
 TEST_PAGE_FILE = Path(os.environ.get("AIRPRINT_TEST_PAGE_FILE", "/usr/share/cups/data/testprint"))
-PORT = int(os.environ.get("AIRPRINT_PORT", "8099"))
+PORT = int(os.environ.get("AIRPRINT_PORT", "8199"))
 
 
 def load_queues(queues_file: Path = QUEUES_FILE) -> dict[str, dict[str, str]]:

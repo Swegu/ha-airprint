@@ -19,7 +19,7 @@ RUN mkdir -p /src /out \
  && curl -fsSL "https://deb.debian.org/debian/pool/main/e/epson-inkjet-printer-escpr/epson-inkjet-printer-escpr_${ESCPR_VERSION}.orig.tar.gz" \
     | tar -xz -C /src --strip-components=1 \
  && cd /src \
- && ([ -x ./configure ] || autoreconf -fi) \
+ && autoreconf -fi \
  && CFLAGS="-O2 -Wno-error" ./configure \
       --prefix=/usr \
       --libdir=/usr/lib \

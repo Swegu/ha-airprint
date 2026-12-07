@@ -5,7 +5,7 @@ import subprocess
 from http import HTTPStatus
 from unittest.mock import patch
 
-from airprint import api
+from swegu_airprint import api
 
 
 def test_load_queues_parses_tab_file(tmp_path):
@@ -41,7 +41,7 @@ def test_trigger_test_page_validates_queue_and_driver(tmp_path):
     assert payload["ok"] is False
 
     completed = subprocess.CompletedProcess(["lp"], 0, stdout="request id is Epson-1", stderr="")
-    with patch("airprint.api.subprocess.run", return_value=completed) as run_mock:
+    with patch("swegu_airprint.api.subprocess.run", return_value=completed) as run_mock:
         status, payload = api.trigger_test_page("Epson_ET2860", queues_file, test_page)
 
     assert status == HTTPStatus.OK
@@ -69,7 +69,7 @@ def test_trigger_cancel_jobs_calls_cancel(tmp_path):
     assert payload["ok"] is False
 
     completed = subprocess.CompletedProcess(["cancel"], 0, stdout="", stderr="")
-    with patch("airprint.api.subprocess.run", return_value=completed) as run_mock:
+    with patch("swegu_airprint.api.subprocess.run", return_value=completed) as run_mock:
         status, payload = api.trigger_cancel_jobs("Epson_ET2860", queues_file)
 
     assert status == HTTPStatus.OK
@@ -84,7 +84,7 @@ def test_trigger_refresh_signals_monitor(tmp_path):
     assert payload == {"ok": True, "signaled": False}
 
     pid_file.write_text("4242\n", encoding="utf-8")
-    with patch("airprint.api.os.kill") as kill_mock:
+    with patch("swegu_airprint.api.os.kill") as kill_mock:
         status, payload = api.trigger_refresh(pid_file)
 
     assert status == HTTPStatus.OK
