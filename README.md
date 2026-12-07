@@ -10,7 +10,7 @@
 
 ---
 
-**Swegu AirPrint** is an actively maintained fork of [aaronfagan/ha-airprint](https://github.com/aaronfagan/ha-airprint), built with its own distinct Home Assistant domain (`swegu_airprint`), add-on slug (`swegu_airprint`), status port (`8199`), mDNS service (`_swegu-airprint-status._tcp`), and drivers folder (`/share/swegu_airprint/drivers`) so it can be installed alongside the upstream project without colliding in HACS or Home Assistant.
+**Swegu AirPrint** is an actively maintained fork of [aaronfagan/ha-airprint](https://github.com/aaronfagan/ha-airprint), built with its own distinct Home Assistant domain (`swegu_airprint`), add-on slug (`swegu_airprint`), status port (`8199`), mDNS service (`_swegu-airprint._tcp`), and drivers folder (`/share/swegu_airprint/drivers`) so it can be installed alongside the upstream project without colliding in HACS or Home Assistant.
 
 > [!NOTE]
 > Both repositories can be installed side-by-side in HACS and the Add-on Store. Because CUPS binds host port `631` (`host_network: true`), only **one** AirPrint add-on should be *running* at a time.
@@ -21,7 +21,7 @@
 - **Epson ESC/P-R 1.8.8 built in**: Compiles GPL-2.0+ `epson-inkjet-printer-escpr` 1.8.8 for both `amd64` and `aarch64`, adding out-of-the-box support for newer Epson EcoTank printers such as the **Epson ET-2860**.
 - **Color / multi-cartridge ink & toner sensors**: Walks the full SNMP Printer-MIB supplies table to expose individual sensors per cartridge or ink tank (Black, Cyan, Magenta, Yellow, Drum, etc.).
 - **Home Assistant button controls**: Adds **Print test page**, **Cancel all jobs**, and **Refresh status** buttons per printer device.
-- **Side-by-side installable**: Uses `swegu_airprint` domain/slug, port `8199`, `_swegu-airprint-status._tcp`, and `/share/swegu_airprint/drivers`.
+- **Side-by-side installable**: Uses `swegu_airprint` domain/slug, port `8199`, `_swegu-airprint._tcp`, and `/share/swegu_airprint/drivers`.
 
 ## Does my printer need this?
 

@@ -76,3 +76,18 @@ def test_sensor_and_binary_sensor_states():
         "reason": "No driver, Out of paper",
         "reasons": ["No driver", "Out of paper"],
     }
+
+
+def test_zeroconf_service_type_is_rfc6763_valid():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    manifest = json.loads((root / "custom_components/swegu_airprint/manifest.json").read_text())
+    run_sh = (root / "swegu_airprint/run.sh").read_text()
+
+    for service in manifest["zeroconf"]:
+        assert service.startswith("_") and service.endswith("._tcp.local.")
+        service_name = service.removeprefix("_").removesuffix("._tcp.local.")
+        assert len(service_name) <= 15, f"mDNS service name '{service_name}' exceeds RFC 6763 15-char limit"
+        assert f"_{service_name}._tcp" in run_sh
