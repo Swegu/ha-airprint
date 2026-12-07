@@ -5,15 +5,13 @@ on:
     tags:
       - "v*"
 
-env:
-  IMAGE: ghcr.io/${{ github.repository }}/airprint
-
 jobs:
   verify:
     name: Verify version
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      image: ${{ steps.version.outputs.image }}
     steps:
       - uses: actions/checkout@v4
 
@@ -23,8 +21,9 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
           addon=$(yq -r '.version' airprint/config.yaml)
           integration=$(jq -r '.version' custom_components/airprint/manifest.json)
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/airprint"
 
-          echo "tag=${tag} add-on=${addon} integration=${integration}"
+          echo "tag=${tag} add-on=${addon} integration=${integration} image=${image}"
 
           if [ "${tag}" != "${addon}" ] || [ "${tag}" != "${integration}" ]; then
             echo "::error::Version mismatch. Run scripts/version.sh ${tag} and commit before tagging."
@@ -32,6 +31,7 @@ jobs:
           fi
 
           echo "version=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "image=${image}" >> "${GITHUB_OUTPUT}"
 
   build:
     name: Build ${{ matrix.arch }}
@@ -67,7 +67,7 @@ jobs:
           context: airprint
           platforms: ${{ matrix.platform }}
           push: true
-          tags: ${{ env.IMAGE }}:${{ needs.verify.outputs.version }}-${{ matrix.arch }}
+          tags: ${{ needs.verify.outputs.image }}:${{ needs.verify.outputs.version }}-${{ matrix.arch }}
           build-args: |
             BUILD_VERSION=${{ needs.verify.outputs.version }}
             BUILD_ARCH=${{ matrix.arch }}
@@ -92,6 +92,7 @@ jobs:
 
       - name: One image, both architectures
         env:
+          IMAGE: ${{ needs.verify.outputs.image }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           docker buildx imagetools create \

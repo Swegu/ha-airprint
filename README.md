@@ -27,7 +27,7 @@ Two pieces: an **add-on** (the print server) and an **integration** (the setup s
 **1. Add-on** — Settings → Add-ons → Add-on Store → ⋮ → **Repositories** → add:
 
 ```
-https://github.com/aaronfagan/ha-airprint
+https://github.com/Swegu/ha-airprint
 ```
 
 Install **AirPrint** and start it. A prebuilt image is pulled — `amd64` and `aarch64`, nothing is compiled on your machine.
@@ -141,7 +141,8 @@ Desktop clients *do* fetch the icon image, and the add-on serves one automatical
 - **CUPS 3.x** drops the classic driver model that proprietary vendor drivers rely on. The add-on is pinned to Debian bookworm (CUPS 2.4). Not urgent, but worth knowing.
 
 ## Additional Information
-- [Blog Article](https://www.aaronfagan.ca/blog/2026/airprint-for-home-assistant/)
+- Forked from [aaronfagan/ha-airprint](https://github.com/aaronfagan/ha-airprint)
+- [Original Blog Article](https://www.aaronfagan.ca/blog/2026/airprint-for-home-assistant/)
 
 ## Licence
 
