@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 import logging
-import os
 from datetime import timedelta
 
 import aiohttp
+from aiohasupervisor.models import AddonsOptions
+from homeassistant.components.hassio import get_supervisor_client
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DOMAIN, SUPERVISOR, UPDATE_INTERVAL
+from .const import DOMAIN, UPDATE_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,26 +43,19 @@ class AirPrintCoordinator(DataUpdateCoordinator):
 
         return {printer["device"]: printer for printer in data.get("printers", [])}
 
-    async def _supervisor(self, method: str, path: str, json: dict | None = None) -> dict:
-        token = os.environ.get("SUPERVISOR_TOKEN")
-        if not token:
+    def _supervisor_client(self):
+        if "hassio" not in self.hass.config.components:
             raise RuntimeError("Not running under the Home Assistant Supervisor")
-
-        async with self._session.request(
-            method,
-            f"{SUPERVISOR}/{path}",
-            headers={"Authorization": f"Bearer {token}"},
-            json=json,
-            timeout=aiohttp.ClientTimeout(total=60),
-        ) as response:
-            response.raise_for_status()
-            return await response.json()
+        try:
+            return get_supervisor_client(self.hass)
+        except KeyError as err:
+            raise RuntimeError("Not running under the Home Assistant Supervisor") from err
 
     async def async_get_options(self) -> dict:
         if not self.slug:
             return {}
-        info = await self._supervisor("GET", f"addons/{self.slug}/info")
-        return info.get("data", {}).get("options", {}) or {}
+        info = await self._supervisor_client().addons.addon_info(self.slug)
+        return dict(info.options) if info.options else {}
 
     async def async_get_printers(self) -> list[dict]:
         return (await self.async_get_options()).get("printers", [])
@@ -70,8 +64,9 @@ class AirPrintCoordinator(DataUpdateCoordinator):
         if not self.slug:
             raise RuntimeError("The AirPrint add-on was not found")
 
+        client = self._supervisor_client()
         options = await self.async_get_options()
         options["printers"] = printers
 
-        await self._supervisor("POST", f"addons/{self.slug}/options", {"options": options})
-        await self._supervisor("POST", f"addons/{self.slug}/restart")
+        await client.addons.set_addon_options(self.slug, AddonsOptions(config=options))
+        await client.addons.restart_addon(self.slug)

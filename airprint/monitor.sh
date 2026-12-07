@@ -148,7 +148,7 @@ while true; do
 			if ! grep -qx "nodriver_${QUEUE}" "${NOTIFIED}"; then
 				echo "nodriver_${QUEUE}" >> "${NOTIFIED}"
 				notify "Printer needs a driver" \
-					"**${LABEL}** has no driver, so it cannot print. Add one in the AirPrint add-on's **Drivers** option — see the [README](https://github.com/aaronfagan/ha-airprint#drivers)." \
+					"**${LABEL}** has no driver, so it cannot print. Add one in the AirPrint add-on's **Drivers** option — see the [README](https://github.com/Swegu/ha-airprint#drivers)." \
 					"nodriver_${QUEUE}"
 			fi
 		fi

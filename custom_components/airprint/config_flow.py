@@ -26,7 +26,15 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
-from .const import DEFAULT_ICON, DEFAULT_PORT, DOMAIN, ICONS, SUBENTRY, device_name, label
+from .const import (
+    DEFAULT_ICON,
+    DEFAULT_PORT,
+    DOMAIN,
+    ICONS,
+    SUBENTRY,
+    device_name,
+    label,
+)
 
 
 def printer_schema(
@@ -139,7 +147,7 @@ class AirPrintConfigFlow(ConfigFlow, domain=DOMAIN):
             ) as response:
                 response.raise_for_status()
                 return await response.json(content_type=None)
-        except Exception:
+        except (aiohttp.ClientError, TimeoutError, ValueError):
             return {}
 
     async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:

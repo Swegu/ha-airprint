@@ -77,6 +77,12 @@ jobs:
       - name: It must compile
         run: python -m compileall -q custom_components/airprint
 
+      - name: Lint and unit tests
+        run: |
+          pip install --quiet pytest ruff
+          ruff check custom_components/airprint tests
+          pytest -q
+
       - uses: home-assistant/actions/hassfest@master
 
       - uses: hacs/action@main

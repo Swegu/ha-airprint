@@ -6,8 +6,8 @@ import logging
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN, SUBENTRY, device_name, label
 from .coordinator import AirPrintCoordinator
@@ -125,7 +125,7 @@ def _async_check_drivers(hass: HomeAssistant, coordinator) -> None:
             severity=ir.IssueSeverity.ERROR,
             translation_key="no_driver",
             translation_placeholders={"name": printer.get("model") or printer["id"]},
-            learn_more_url="https://github.com/aaronfagan/ha-airprint#drivers",
+            learn_more_url="https://github.com/Swegu/ha-airprint#drivers",
         )
 
 
