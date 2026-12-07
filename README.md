@@ -48,20 +48,23 @@ If no driver is available for your printer, you are asked for one here — see [
 
 That's it. The printer now appears in the print dialogue on any device that speaks AirPrint.
 
-## Sensors
+## Sensors & Controls
 
 Each printer becomes a device in Home Assistant:
 
-| Entity | What it tells you |
+| Entity | What it tells you / does |
 | --- | --- |
 | **Status** | `Ready`, `Printing`, `Out of paper`, `Paper jam`, `Toner low`, `Door open`, `Offline`, `No driver` |
 | **Health** | `OK` / `Problem` — the one to alert on |
 | **Online** | Whether the printer answers on the network |
 | **Queue** | Jobs waiting |
-| **Toner** | Percentage remaining, with the cartridge name |
+| **Toner / Ink supplies** | Percentage remaining per cartridge or ink tank (e.g., Black, Cyan, Magenta, Yellow, Drum) |
 | **Printed** | The printer's lifetime page counter |
+| **Print test page** | Sends a CUPS test page to the printer |
+| **Cancel all jobs** | Clears all queued jobs for the printer |
+| **Refresh status** | Triggers an immediate status poll without waiting for the 60s interval |
 
-Toner, page count and the *reason* behind a problem come from **SNMP** (the standard Printer MIB). Printers that don't expose it don't get those sensors; everything else still works.
+Ink/toner levels, page count and the *reason* behind a problem come from **SNMP** (the standard Printer MIB). Printers that don't expose it don't get those sensors; everything else still works.
 
 You also get a notification when a printer is refusing jobs with work queued behind it — *"Out of paper"* — when a printer turns up on the network that isn't set up yet, and when a printer has no driver and so cannot print.
 
@@ -69,7 +72,7 @@ You also get a notification when a printer is refusing jobs with work queued beh
 
 Most printers need nothing here.
 
-The free driver set is bundled — over 11,000 drivers (Gutenprint, brlaser, foomatic, the OpenPrinting PPDs) — and the right one is **matched to your printer automatically** from its device ID. If the add-on's log shows a driver and a queue, you're done.
+The free driver set is bundled — over 11,000 drivers (Gutenprint, brlaser, foomatic, OpenPrinting PPDs, and **Epson ESC/P-R 1.8.8** covering newer EcoTank models such as the ET-2860) — and the right one is **matched to your printer automatically** from its device ID. If the add-on's log shows a driver and a queue, you're done.
 
 **If your printer needs a driver from its manufacturer**, supply it yourself — vendor drivers are proprietary and cannot be shipped with the add-on. Two ways:
 

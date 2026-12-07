@@ -80,7 +80,7 @@ jobs:
       - name: Lint and unit tests
         run: |
           pip install --quiet pytest ruff
-          ruff check custom_components/airprint tests
+          ruff check airprint/api.py custom_components/airprint tests
           pytest -q
 
       - uses: home-assistant/actions/hassfest@master

@@ -23,7 +23,8 @@ class AirPrintCoordinator(DataUpdateCoordinator):
             name=DOMAIN,
             update_interval=timedelta(seconds=UPDATE_INTERVAL),
         )
-        self._url = f"http://{host}:{port}/status.json"
+        self._base_url = f"http://{host}:{port}"
+        self._url = f"{self._base_url}/status.json"
         self._session = async_get_clientsession(hass)
         self.slug: str | None = None
         self.discovered: list[str] = []
@@ -42,6 +43,26 @@ class AirPrintCoordinator(DataUpdateCoordinator):
         self.discovered = data.get("discovered", [])
 
         return {printer["device"]: printer for printer in data.get("printers", [])}
+
+    async def _post_addon(self, path: str) -> dict:
+        async with self._session.post(
+            f"{self._base_url}/{path.lstrip('/')}",
+            timeout=aiohttp.ClientTimeout(total=30),
+        ) as response:
+            response.raise_for_status()
+            return await response.json(content_type=None)
+
+    async def async_print_test_page(self, queue_id: str) -> None:
+        await self._post_addon(f"printers/{queue_id}/test-page")
+        await self.async_request_refresh()
+
+    async def async_cancel_jobs(self, queue_id: str) -> None:
+        await self._post_addon(f"printers/{queue_id}/cancel-jobs")
+        await self.async_request_refresh()
+
+    async def async_trigger_refresh(self) -> None:
+        await self._post_addon("refresh")
+        await self.async_request_refresh()
 
     def _supervisor_client(self):
         if "hassio" not in self.hass.config.components:

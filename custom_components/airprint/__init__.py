@@ -14,7 +14,7 @@ from .coordinator import AirPrintCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR]
 
 def _printer(data: dict) -> dict:
     printer = {

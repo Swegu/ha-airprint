@@ -72,10 +72,16 @@ def _install_stubs() -> None:
     ha_const.CONF_PORT = "port"
     ha_const.PERCENTAGE = "%"
 
+    class EntityCategory:
+        CONFIG = "config"
+        DIAGNOSTIC = "diagnostic"
+
     class Platform:
         BINARY_SENSOR = "binary_sensor"
+        BUTTON = "button"
         SENSOR = "sensor"
 
+    ha_const.EntityCategory = EntityCategory
     ha_const.Platform = Platform
 
     # homeassistant.exceptions
@@ -157,6 +163,14 @@ def _install_stubs() -> None:
             self.name = name
             self.update_interval = update_interval
             self.data: dict[str, Any] = {}
+            self._listeners: list[Any] = []
+
+        def async_add_listener(self, update_callback):
+            self._listeners.append(update_callback)
+            return lambda: self._listeners.remove(update_callback)
+
+        async def async_request_refresh(self) -> None:
+            return None
 
     class CoordinatorEntity:
         __class_getitem__ = classmethod(lambda cls, item: cls)
@@ -171,6 +185,10 @@ def _install_stubs() -> None:
     ha_uc.UpdateFailed = UpdateFailed
     ha_uc.DataUpdateCoordinator = DataUpdateCoordinator
     ha_uc.CoordinatorEntity = CoordinatorEntity
+
+    # homeassistant.components.button
+    ha_btn = _ensure_module("homeassistant.components.button")
+    ha_btn.ButtonEntity = type("ButtonEntity", (), {})
 
     # homeassistant.components.sensor
     ha_sensor = _ensure_module("homeassistant.components.sensor")
