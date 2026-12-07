@@ -2,31 +2,30 @@ FROM debian:bookworm-slim AS escpr-builder
 
 ENV DEBIAN_FRONTEND=noninteractive
 ARG ESCPR_VERSION=1.8.8
+ARG ESCPR_DEB_REV=1
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      autoconf \
-      automake \
       build-essential \
       ca-certificates \
       curl \
+      debhelper \
+      dpkg-dev \
       libcups2-dev \
       libcupsimage2-dev \
-      libtool \
+      pyppd \
  && rm -rf /var/lib/apt/lists/*
 
-RUN mkdir -p /src /out \
- && curl -fsSL "https://deb.debian.org/debian/pool/main/e/epson-inkjet-printer-escpr/epson-inkjet-printer-escpr_${ESCPR_VERSION}.orig.tar.gz" \
-    | tar -xz -C /src --strip-components=1 \
- && cd /src \
- && autoreconf -fi \
- && CFLAGS="-O2 -Wno-error" ./configure \
-      --prefix=/usr \
-      --libdir=/usr/lib \
-      --with-cupsfilterdir=/usr/lib/cups/filter \
-      --with-cupsppddir=/usr/share/ppd/epson-inkjet-printer-escpr \
- && make -j"$(nproc)" \
- && make DESTDIR=/out install
+RUN mkdir -p /build /out \
+ && cd /build \
+ && BASE="https://deb.debian.org/debian/pool/main/e/epson-inkjet-printer-escpr" \
+ && curl -fsSLO "${BASE}/epson-inkjet-printer-escpr_${ESCPR_VERSION}-${ESCPR_DEB_REV}.dsc" \
+ && curl -fsSLO "${BASE}/epson-inkjet-printer-escpr_${ESCPR_VERSION}.orig.tar.gz" \
+ && curl -fsSLO "${BASE}/epson-inkjet-printer-escpr_${ESCPR_VERSION}-${ESCPR_DEB_REV}.debian.tar.xz" \
+ && dpkg-source --no-check -x "epson-inkjet-printer-escpr_${ESCPR_VERSION}-${ESCPR_DEB_REV}.dsc" src \
+ && cd src \
+ && dpkg-buildpackage -b -uc -us -d \
+ && cp /build/printer-driver-escpr_*.deb /out/printer-driver-escpr.deb
 
 FROM debian:bookworm-slim
 
@@ -46,6 +45,7 @@ RUN apt-get update \
       jq \
       python3 \
       snmp \
+      xz-utils \
  && apt-get install -y --no-install-recommends \
       printer-driver-all \
       printer-driver-brlaser \
@@ -61,8 +61,8 @@ RUN apt-get update \
       lsb-release \
  && rm -rf /var/lib/apt/lists/*
 
-COPY --from=escpr-builder /out/ /
-RUN ldconfig
+COPY --from=escpr-builder /out/printer-driver-escpr.deb /tmp/printer-driver-escpr.deb
+RUN dpkg -i /tmp/printer-driver-escpr.deb && rm -f /tmp/printer-driver-escpr.deb
 
 COPY cupsd.conf /etc/cups/cupsd.conf
 COPY cupsd.conf /usr/share/airprint/cupsd.conf
