@@ -5,15 +5,18 @@ ARG ESCPR_VERSION=1.8.8
 ARG ESCPR_DEB_REV=1
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends \
+ && apt-get install -y \
       build-essential \
       ca-certificates \
       curl \
       debhelper \
       dpkg-dev \
+      fakeroot \
       libcups2-dev \
       libcupsimage2-dev \
+      patch \
       pyppd \
+      xz-utils \
  && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /build /out \
