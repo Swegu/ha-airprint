@@ -1,5 +1,5 @@
 name: Swegu AirPrint
-version: "1.13.1"
+version: "1.13.2"
 slug: swegu_airprint
 description: AirPrint bridge for network printers with Epson ESC/P-R 1.8.8, CMYK supplies, and HA controls
 url: https://github.com/Swegu/ha-airprint
