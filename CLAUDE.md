@@ -1,19 +1,19 @@
 # CLAUDE.md
 
-An AirPrint bridge for Home Assistant, in two halves:
+**Swegu AirPrint** — an AirPrint bridge for Home Assistant (forked from `aaronfagan/ha-airprint` with distinct identifiers so it can be installed alongside upstream), in two halves:
 
-- **`airprint/`** — the add-on. CUPS + Avahi + the printer's driver. Published as a container image.
-- **`custom_components/airprint/`** — the integration. The setup screens and the sensors.
+- **`swegu_airprint/`** — the add-on. CUPS 2.4 + Avahi + Epson ESC/P-R 1.8.8 + free drivers + `/api.py`. Published as `ghcr.io/swegu/ha-airprint/swegu_airprint`.
+- **`custom_components/swegu_airprint/`** — the integration (domain `swegu_airprint`). The setup screens, sensors, and control buttons.
 
-The integration **owns the printer list** and writes it into the add-on's options through the Supervisor API. Anything hand-edited in the add-on's YAML is overwritten on the next sync — printer settings belong in the integration's form.
+The integration **owns the printer list** and writes it into the add-on's options through Home Assistant's Supervisor client (`get_supervisor_client(hass)`). Anything hand-edited in the add-on's YAML is overwritten on the next sync — printer settings belong in the integration's form.
 
 ## Why two pieces
 
-The split was arrived at the hard way; do not relitigate it. An add-on's options only render a friendly form for a **flat** schema, so a list of printers collapses to a raw YAML editor, and add-ons cannot offer Home Assistant selectors. Entities pushed from an add-on via the REST states API are not registry entities, so they get no Areas and cannot be renamed. Only an **integration** gives proper registry entities (a device per printer, renameable, assignable to Areas) with no MQTT broker. So the integration owns the UI and the entities; the add-on is just the print engine plus a status feed. The integration auto-discovers the add-on from an mDNS advert (`_airprint-status._tcp`) and drives it through the Supervisor API, the same pattern Z-Wave JS uses.
+The split was arrived at the hard way; do not relitigate it. An add-on's options only render a friendly form for a **flat** schema, so a list of printers collapses to a raw YAML editor, and add-ons cannot offer Home Assistant selectors. Entities pushed from an add-on via the REST states API are not registry entities, so they get no Areas and cannot be renamed. Only an **integration** gives proper registry entities (a device per printer, renameable, assignable to Areas) with no MQTT broker. So the integration owns the UI and the entities; the add-on is just the print engine plus a status/control API. The integration auto-discovers the add-on from an mDNS advert (`_swegu-airprint-status._tcp`) and drives it through Home Assistant's Supervisor client, the same pattern Z-Wave JS uses.
 
 ## How it works
 
-- **The add-on** runs CUPS 2.4 (pinned to Debian bookworm; CUPS 3.x drops PPD drivers) + Avahi. A shared PPD queue makes CUPS 2.4 advertise AirPrint automatically, so no `.service` files or `cupsFilter2` hacks (those are pre-2.4 and harmful). `monitor.sh` loops every 60s and writes `/srv/status.json`, served on `:8099`.
+- **The add-on** runs CUPS 2.4 (pinned to Debian bookworm; CUPS 3.x drops PPD drivers) + Avahi. A shared PPD queue makes CUPS 2.4 advertise AirPrint automatically, so no `.service` files or `cupsFilter2` hacks (those are pre-2.4 and harmful). `monitor.sh` loops every 60s (wakeable via `SIGUSR1`) and writes `/srv/status.json`, served with control endpoints on `:8199` by `api.py`.
 - **Discovery is passive mDNS.** `discover.sh` reads the printer's `_pdl-datastream._tcp` advert (model and device-id come from its TXT record: `usb_MFG` / `usb_MDL` / `ty` / `product`) and matches a driver from the local PPD database (`lpinfo -m`). It must **never** run CUPS device discovery (`lpinfo -v`) on a timer, for the reason below.
 - **Status is SNMP, never the print port.** Liveness is an SNMP `sysUpTime` read (UDP 161, the management plane). Health is the `hrPrinterDetectedErrorState` bitmask (0x40 out of paper, 0x04 jam, 0x08 door open, 0x20 toner low, etc.). Toner and page count are SNMP too. In `status.json`, `problem` is only TCP reachability and `reasons` is only the SNMP decode; the integration ORs them (plus no-driver) for the Health entity, so `"problem": false` alongside `"reasons": ["Out of paper"]` is correct.
 - **NEVER open the printer's raw print port (9100/515) on a timer.** Many printers (Canon MFPs especially) treat any TCP connection to 9100 as an incoming job and audibly wake. This caused a once-a-minute "phantom beep" that took two passes to kill: first `monitor.sh`'s own `port_open` liveness probe, then the CUPS **snmp backend** that `lpinfo -v` invokes during discovery (after finding the printer over SNMP it opens 9100 to read the IEEE-1284 device-id via PJL). Use SNMP or IPP Get-Printer-Attributes for liveness and passive mDNS for discovery. Nothing should touch 9100 except a real print job. A 9100 SYN with `UID=7` (lp) fingerprints a CUPS backend, not `monitor.sh` (root).

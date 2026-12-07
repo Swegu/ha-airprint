@@ -4,9 +4,13 @@ set -uo pipefail
 QUEUES=/tmp/airprint-queues
 NOTIFIED=/tmp/airprint-notified
 STATUS=/srv/status.json
+PID_FILE=/run/airprint-monitor.pid
 CORE=http://supervisor/core/api
 INTERVAL=60
+SLEEP_PID=""
 
+echo $$ > "${PID_FILE}"
+trap 'if [ -n "${SLEEP_PID}" ]; then kill "${SLEEP_PID}" 2>/dev/null || true; fi' USR1
 touch "${NOTIFIED}"
 
 notify() {
@@ -52,6 +56,90 @@ error_reasons() {
 	((bits & 0x01)) && reasons+=("Needs attention")
 
 	printf '%s\n' "${reasons[@]}"
+}
+
+collect_supplies() {
+	local raw
+	raw=$(snmpwalk -v1 -c public -t 2 -r 0 -Onq "$1" 1.3.6.1.2.1.43.11.1.1 2>/dev/null || true)
+	[ -n "${raw}" ] || {
+		echo '[]'
+		return 0
+	}
+
+	printf '%s\n' "${raw}" | python3 -c '
+import json, re, sys
+
+TYPES = {
+    "3": "toner",
+    "4": "waste_toner",
+    "5": "ink",
+    "6": "ink_cartridge",
+    "7": "ink_ribbon",
+    "8": "waste_ink",
+    "9": "drum",
+    "10": "developer",
+    "15": "fuser",
+    "20": "transfer_unit",
+    "21": "ink_tank",
+}
+
+def clean_desc(val: str) -> str:
+    val = val.strip()
+    if val.startswith("\"") and val.endswith("\""):
+        val = val[1:-1]
+    if re.fullmatch(r"(?:[0-9A-Fa-f]{2}\s*)+", val) and " " in val:
+        try:
+            decoded = bytes.fromhex(val).decode("utf-8", errors="ignore").strip("\x00 ")
+            if decoded:
+                return decoded
+        except ValueError:
+            pass
+    return val.strip()
+
+entries = {}
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        continue
+    parts = line.split(None, 1)
+    if len(parts) != 2:
+        continue
+    oid, val = parts
+    m = re.match(r"^\.?1\.3\.6\.1\.2\.1\.43\.11\.1\.1\.(\d+)\.\d+\.(\d+)$", oid)
+    if not m:
+        continue
+    col, idx = m.group(1), m.group(2)
+    item = entries.setdefault(idx, {})
+    if col == "5":
+        item["type"] = TYPES.get(val.strip(), "supply")
+    elif col == "6":
+        item["name"] = clean_desc(val)
+    elif col == "8":
+        item["capacity"] = val.strip()
+    elif col == "9":
+        item["level"] = val.strip()
+
+out = []
+for idx in sorted(entries, key=lambda x: int(x)):
+    item = entries[idx]
+    try:
+        cap = int(item.get("capacity", ""))
+        lvl = int(item.get("level", ""))
+    except ValueError:
+        continue
+    if cap <= 0 or lvl < 0:
+        continue
+    pct = max(0, min(100, lvl * 100 // cap))
+    name = item.get("name") or f"Supply {idx}"
+    out.append({
+        "id": idx,
+        "name": name,
+        "level": pct,
+        "type": item.get("type", "supply"),
+    })
+
+print(json.dumps(out))
+' 2>/dev/null || echo '[]'
 }
 
 resolve() {
@@ -114,18 +202,18 @@ while true; do
 
 		TONER=null
 		SUPPLY=""
+		SUPPLIES="[]"
 		PAGES=null
 		REASONS="[]"
 
 		if [ -n "${HOST}" ]; then
-			SUPPLY=$(snmp "${HOST}" 1.3.6.1.2.1.43.11.1.1.6.1.1)
-			LEVEL=$(snmp "${HOST}" 1.3.6.1.2.1.43.11.1.1.9.1.1)
-			CAPACITY=$(snmp "${HOST}" 1.3.6.1.2.1.43.11.1.1.8.1.1)
-			COUNT=$(snmp "${HOST}" 1.3.6.1.2.1.43.10.2.1.4.1.1)
+			SUPPLIES=$(collect_supplies "${HOST}")
+			[ -n "${SUPPLIES}" ] || SUPPLIES="[]"
 
-			if [ -n "${LEVEL}" ] && [ -n "${CAPACITY}" ] && [ "${CAPACITY}" -gt 0 ] 2>/dev/null; then
-				TONER=$((LEVEL * 100 / CAPACITY))
-			fi
+			TONER=$(printf '%s' "${SUPPLIES}" | jq -r '.[0].level // "null"')
+			SUPPLY=$(printf '%s' "${SUPPLIES}" | jq -r '.[0].name // ""')
+
+			COUNT=$(snmp "${HOST}" 1.3.6.1.2.1.43.10.2.1.4.1.1)
 			[ -n "${COUNT}" ] && [ "${COUNT}" -ge 0 ] 2>/dev/null && PAGES=${COUNT}
 
 			REASONS=$(error_reasons "${HOST}" | jq -Rc '[., inputs] | map(select(length > 0))' 2>/dev/null || echo '[]')
@@ -136,8 +224,8 @@ while true; do
 			--arg id "${QUEUE}" --arg device "${DEVICE}" --arg name "${LABEL}" --arg host "${HOST}" \
 			--arg model "${MODEL}" --arg supply "${SUPPLY}" --arg driver "${DRIVER}" \
 			--argjson online "${ONLINE}" --argjson problem "${PROBLEM}" --argjson jobs "${JOBS}" \
-			--argjson toner "${TONER}" --argjson pages "${PAGES}" --argjson reasons "${REASONS}" \
-			'. + [{id:$id, device:$device, name:$name, model:$model, driver:$driver, host:$host, online:$online, problem:$problem, jobs:$jobs, toner:$toner, supply:$supply, pages:$pages, reasons:$reasons}]')
+			--argjson toner "${TONER}" --argjson supplies "${SUPPLIES}" --argjson pages "${PAGES}" --argjson reasons "${REASONS}" \
+			'. + [{id:$id, device:$device, name:$name, model:$model, driver:$driver, host:$host, online:$online, problem:$problem, jobs:$jobs, toner:$toner, supply:$supply, supplies:$supplies, pages:$pages, reasons:$reasons}]')
 
 		if [ -n "${DRIVER}" ]; then
 			if grep -qx "nodriver_${QUEUE}" "${NOTIFIED}"; then
@@ -148,7 +236,7 @@ while true; do
 			if ! grep -qx "nodriver_${QUEUE}" "${NOTIFIED}"; then
 				echo "nodriver_${QUEUE}" >> "${NOTIFIED}"
 				notify "Printer needs a driver" \
-					"**${LABEL}** has no driver, so it cannot print. Add one in the AirPrint add-on's **Drivers** option — see the [README](https://github.com/Swegu/ha-airprint#drivers)." \
+					"**${LABEL}** has no driver, so it cannot print. Add one in the Swegu AirPrint add-on's **Drivers** option — see the [README](https://github.com/Swegu/ha-airprint#drivers)." \
 					"nodriver_${QUEUE}"
 			fi
 		fi
@@ -189,7 +277,7 @@ while true; do
 		grep -qx "new_${ID}" "${NOTIFIED}" && continue
 		echo "new_${ID}" >> "${NOTIFIED}"
 		notify "New printer found" \
-			"**${NAME}** is on your network but is not set up. Add it under Settings → Devices & Services → AirPrint." \
+			"**${NAME}** is on your network but is not set up. Add it under Settings → Devices & Services → Swegu AirPrint." \
 			"new_${ID}"
 	done < <(printf '%s' "${FOUND}" | jq -c '.[]')
 
@@ -199,5 +287,8 @@ while true; do
 		'{printers:$printers, discovered:$discovered, slug:$slug}' > "${STATUS}.tmp"
 	mv "${STATUS}.tmp" "${STATUS}"
 
-	sleep "${INTERVAL}"
+	sleep "${INTERVAL}" &
+	SLEEP_PID=$!
+	wait "${SLEEP_PID}" 2>/dev/null || true
+	SLEEP_PID=""
 done

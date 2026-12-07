@@ -1,6 +1,6 @@
 {
-  "domain": "airprint",
-  "name": "AirPrint",
+  "domain": "swegu_airprint",
+  "name": "Swegu AirPrint",
   "after_dependencies": [
     "hassio"
   ],
@@ -14,6 +14,6 @@
   "requirements": [],
   "version": "1.12.0",
   "zeroconf": [
-    "_airprint-status._tcp.local."
+    "_swegu-airprint-status._tcp.local."
   ]
 }

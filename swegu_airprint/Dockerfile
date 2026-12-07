@@ -1,3 +1,31 @@
+FROM debian:bookworm-slim AS escpr-builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+ && apt-get install -y \
+      build-essential \
+      ca-certificates \
+      curl \
+      debhelper \
+      dpkg-dev \
+      fakeroot \
+      libcups2-dev \
+      libcupsimage2-dev \
+      patch \
+      pyppd \
+      xz-utils \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN echo "deb-src http://deb.debian.org/debian sid main" > /etc/apt/sources.list.d/sid-src.list \
+ && apt-get update \
+ && mkdir -p /build /out \
+ && cd /build \
+ && apt-get source epson-inkjet-printer-escpr \
+ && cd epson-inkjet-printer-escpr-* \
+ && dpkg-buildpackage -b -uc -us -d \
+ && cp /build/printer-driver-escpr_*.deb /out/printer-driver-escpr.deb
+
 FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -16,6 +44,7 @@ RUN apt-get update \
       jq \
       python3 \
       snmp \
+      xz-utils \
  && apt-get install -y --no-install-recommends \
       printer-driver-all \
       printer-driver-brlaser \
@@ -31,15 +60,19 @@ RUN apt-get update \
       lsb-release \
  && rm -rf /var/lib/apt/lists/*
 
+COPY --from=escpr-builder /out/printer-driver-escpr.deb /tmp/printer-driver-escpr.deb
+RUN dpkg -i /tmp/printer-driver-escpr.deb && rm -f /tmp/printer-driver-escpr.deb
+
 COPY cupsd.conf /etc/cups/cupsd.conf
 COPY cupsd.conf /usr/share/airprint/cupsd.conf
 COPY avahi-daemon.conf /etc/avahi/avahi-daemon.conf
 COPY printer.png /usr/share/airprint/printer.png
+COPY api.py /api.py
 COPY run.sh /run.sh
 COPY monitor.sh /monitor.sh
 COPY drivers.sh /drivers.sh
 COPY discover.sh /discover.sh
 COPY queue.sh /queue.sh
-RUN chmod +x /run.sh /monitor.sh /drivers.sh /discover.sh /queue.sh
+RUN chmod +x /api.py /run.sh /monitor.sh /drivers.sh /discover.sh /queue.sh
 
 CMD ["/run.sh"]

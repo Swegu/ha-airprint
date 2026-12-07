@@ -19,8 +19,8 @@
         "description": "{found}"
       },
       "user": {
-        "title": "AirPrint",
-        "description": "Enter the address of the machine running the AirPrint add-on.",
+        "title": "Swegu AirPrint",
+        "description": "Enter the address of the machine running the Swegu AirPrint add-on.",
         "data": {
           "host": "Host",
           "port": "Port"
@@ -38,7 +38,7 @@
       }
     },
     "abort": {
-      "already_configured": "AirPrint is already set up."
+      "already_configured": "Swegu AirPrint is already set up."
     }
   },
   "config_subentries": {
@@ -106,7 +106,7 @@
   "issues": {
     "no_driver": {
       "title": "{name} needs a driver",
-      "description": "Home Assistant has no driver for **{name}**, so it cannot print.\n\nMost printers are matched automatically. Yours needs a driver from its manufacturer: add it to the **Drivers** option of the AirPrint add-on, then restart the add-on."
+      "description": "Home Assistant has no driver for **{name}**, so it cannot print.\n\nMost printers are matched automatically. Yours needs a driver from its manufacturer: add it to the **Drivers** option of the Swegu AirPrint add-on, then restart the add-on."
     }
   }
 }
