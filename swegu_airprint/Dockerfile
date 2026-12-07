@@ -1,8 +1,6 @@
 FROM debian:bookworm-slim AS escpr-builder
 
 ENV DEBIAN_FRONTEND=noninteractive
-ARG ESCPR_VERSION=1.8.8
-ARG ESCPR_DEB_REV=1
 
 RUN apt-get update \
  && apt-get install -y \
@@ -19,14 +17,12 @@ RUN apt-get update \
       xz-utils \
  && rm -rf /var/lib/apt/lists/*
 
-RUN mkdir -p /build /out \
+RUN echo "deb-src http://deb.debian.org/debian sid main" > /etc/apt/sources.list.d/sid-src.list \
+ && apt-get update \
+ && mkdir -p /build /out \
  && cd /build \
- && BASE="https://deb.debian.org/debian/pool/main/e/epson-inkjet-printer-escpr" \
- && curl -fsSLO "${BASE}/epson-inkjet-printer-escpr_${ESCPR_VERSION}-${ESCPR_DEB_REV}.dsc" \
- && curl -fsSLO "${BASE}/epson-inkjet-printer-escpr_${ESCPR_VERSION}.orig.tar.gz" \
- && curl -fsSLO "${BASE}/epson-inkjet-printer-escpr_${ESCPR_VERSION}-${ESCPR_DEB_REV}.debian.tar.xz" \
- && dpkg-source --no-check -x "epson-inkjet-printer-escpr_${ESCPR_VERSION}-${ESCPR_DEB_REV}.dsc" src \
- && cd src \
+ && apt-get source epson-inkjet-printer-escpr \
+ && cd epson-inkjet-printer-escpr-* \
  && dpkg-buildpackage -b -uc -us -d \
  && cp /build/printer-driver-escpr_*.deb /out/printer-driver-escpr.deb
 
