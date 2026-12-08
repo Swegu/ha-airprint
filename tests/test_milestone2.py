@@ -168,3 +168,33 @@ def test_coordinator_control_posts():
         "http://10.0.0.5:8099/refresh",
     ]
     assert coordinator.async_request_refresh.await_count == 3
+
+
+def test_confirm_step_refreshes_discovered_printers():
+    from custom_components.airprint_bridge.config_flow import AirPrintConfigFlow
+
+    flow = AirPrintConfigFlow()
+    flow._host = "127.0.0.1"
+    flow._port = 8199
+    flow._discovered = []
+    flow._async_status = AsyncMock(
+        return_value={
+            "discovered": [
+                {
+                    "device": "dnssd://EPSON_ET-2860._ipp._tcp.local/",
+                    "name": "EPSON ET-2860 Series",
+                    "address": "192.168.1.50",
+                    "driver": "Epson-ET-2860_Series-epson-escpr-en.ppd",
+                }
+            ]
+        }
+    )
+    flow.add_suggested_values_to_schema = lambda schema, values: (schema, values)
+    flow.async_show_form = MagicMock(return_value={"type": "form"})
+
+    asyncio.run(flow.async_step_confirm())
+
+    assert len(flow._discovered) == 1
+    assert flow._discovered[0]["name"] == "EPSON ET-2860 Series"
+    placeholders = flow.async_show_form.call_args.kwargs["description_placeholders"]
+    assert "EPSON ET-2860 Series (192.168.1.50)" in placeholders["found"]

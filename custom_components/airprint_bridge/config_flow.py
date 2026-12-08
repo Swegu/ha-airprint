@@ -224,6 +224,10 @@ class AirPrintConfigFlow(ConfigFlow, domain=DOMAIN):
 
             return self._create(printer)
 
+        status = await self._async_status()
+        if status:
+            self._discovered = status.get("discovered", self._discovered)
+
         return self.async_show_form(
             step_id="confirm",
             data_schema=self.add_suggested_values_to_schema(
