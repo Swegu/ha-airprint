@@ -6,18 +6,18 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.core import HomeAssistant
 
-from custom_components.swegu_airprint.button import (
+from custom_components.airprint_bridge.button import (
     AirPrintCancelJobsButton,
     AirPrintRefreshButton,
     AirPrintTestPageButton,
 )
-from custom_components.swegu_airprint.const import DOMAIN
-from custom_components.swegu_airprint.coordinator import AirPrintCoordinator
-from custom_components.swegu_airprint.sensor import (
+from custom_components.airprint_bridge.const import DOMAIN
+from custom_components.airprint_bridge.coordinator import AirPrintCoordinator
+from custom_components.airprint_bridge.sensor import (
     AirPrintSupply,
     AirPrintToner,
 )
-from custom_components.swegu_airprint.sensor import (
+from custom_components.airprint_bridge.sensor import (
     async_setup_entry as async_setup_sensors,
 )
 
@@ -150,7 +150,7 @@ def test_coordinator_control_posts():
     session.post.return_value = _FakePostResponse({"ok": True})
 
     with patch(
-        "custom_components.swegu_airprint.coordinator.async_get_clientsession",
+        "custom_components.airprint_bridge.coordinator.async_get_clientsession",
         return_value=session,
     ):
         coordinator = AirPrintCoordinator(hass, "10.0.0.5", 8099)

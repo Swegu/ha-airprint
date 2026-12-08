@@ -2,7 +2,7 @@
 set -uo pipefail
 
 OPTIONS=/data/options.json
-DRIVERS=/share/swegu_airprint/drivers
+DRIVERS=/share/airprint_bridge/drivers
 WORK=/tmp/airprint-drivers
 DOWNLOADED="${DRIVERS}/.downloaded"
 

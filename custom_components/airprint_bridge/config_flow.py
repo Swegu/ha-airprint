@@ -162,24 +162,24 @@ class AirPrintConfigFlow(ConfigFlow, domain=DOMAIN):
         printers = status.get("printers", [])
 
         if self._discovered:
-            name = self._discovered[0].get("name") or "Swegu AirPrint"
+            name = self._discovered[0].get("name") or "AirPrint Bridge"
         elif printers:
-            name = printers[0].get("name") or "Swegu AirPrint"
+            name = printers[0].get("name") or "AirPrint Bridge"
         else:
-            name = "Swegu AirPrint"
+            name = "AirPrint Bridge"
 
         self.context["title_placeholders"] = {"host": self._host, "name": name}
 
         if printers:
             return self.async_create_entry(
-                title="Swegu AirPrint", data={CONF_HOST: self._host, CONF_PORT: self._port}
+                title="AirPrint Bridge", data={CONF_HOST: self._host, CONF_PORT: self._port}
             )
 
         return await self.async_step_confirm()
 
     def _create(self, printer: dict[str, Any]) -> ConfigFlowResult:
         return self.async_create_entry(
-            title="Swegu AirPrint",
+            title="AirPrint Bridge",
             data={CONF_HOST: self._host, CONF_PORT: self._port},
             subentries=[
                 ConfigSubentryData(
@@ -240,7 +240,7 @@ class AirPrintConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             await self.async_set_unique_id(DOMAIN)
             self._abort_if_unique_id_configured()
-            return self.async_create_entry(title="Swegu AirPrint", data=user_input)
+            return self.async_create_entry(title="AirPrint Bridge", data=user_input)
 
         return self.async_show_form(
             step_id="user",

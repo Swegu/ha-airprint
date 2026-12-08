@@ -1,6 +1,6 @@
 import re
 
-DOMAIN = "swegu_airprint"
+DOMAIN = "airprint_bridge"
 DEFAULT_PORT = 8199
 UPDATE_INTERVAL = 60
 SUBENTRY = "printer"
