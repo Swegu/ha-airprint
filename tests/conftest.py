@@ -94,9 +94,14 @@ def _install_stubs() -> None:
 
     # homeassistant.config_entries
     ha_ce = _ensure_module("homeassistant.config_entries")
+
+    class ConfigFlow:
+        def __init_subclass__(cls, **kwargs) -> None:
+            super().__init_subclass__()
+
+    ha_ce.ConfigFlow = ConfigFlow
     for cls_name in (
         "ConfigEntry",
-        "ConfigFlow",
         "ConfigFlowResult",
         "ConfigSubentry",
         "ConfigSubentryData",
