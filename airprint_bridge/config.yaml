@@ -1,5 +1,5 @@
 name: AirPrint Bridge
-version: "1.14.0"
+version: "1.14.1"
 slug: airprint_bridge
 description: AirPrint bridge for network printers with Epson ESC/P-R 1.8.8, CMYK supplies, and HA controls
 url: https://github.com/Swegu/ha-airprint
