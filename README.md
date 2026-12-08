@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="custom_components/swegu_airprint/brand/icon.png" width="128" alt="Swegu AirPrint">
+  <img src="custom_components/airprint_bridge/brand/icon.png" width="128" alt="AirPrint Bridge">
 </p>
 
-<h1 align="center">Swegu AirPrint for Home Assistant</h1>
+<h1 align="center">AirPrint Bridge for Home Assistant</h1>
 
 <p align="center">
   Share any network printer as an AirPrint printer from Home Assistant — with Epson ESC/P-R 1.8.8, multi-cartridge CMYK ink/toner sensors, HA button controls, and HA 2026.12+ Supervisor API compatibility.
@@ -10,18 +10,18 @@
 
 ---
 
-**Swegu AirPrint** is an actively maintained fork of [aaronfagan/ha-airprint](https://github.com/aaronfagan/ha-airprint), built with its own distinct Home Assistant domain (`swegu_airprint`), add-on slug (`swegu_airprint`), status port (`8199`), mDNS service (`_swegu-airprint._tcp`), and drivers folder (`/share/swegu_airprint/drivers`) so it can be installed alongside the upstream project without colliding in HACS or Home Assistant.
+**AirPrint Bridge** is an actively maintained fork of [aaronfagan/ha-airprint](https://github.com/aaronfagan/ha-airprint), built with its own distinct Home Assistant domain (`airprint_bridge`), add-on slug (`airprint_bridge`), status port (`8199`), mDNS service (`_airprint-br._tcp`), and drivers folder (`/share/airprint_bridge/drivers`) so it can be installed alongside the upstream project without colliding in HACS or Home Assistant.
 
 > [!NOTE]
 > Both repositories can be installed side-by-side in HACS and the Add-on Store. Because CUPS binds host port `631` (`host_network: true`), only **one** AirPrint add-on should be *running* at a time.
 
-## What's different in Swegu AirPrint
+## What's different in AirPrint Bridge
 
 - **Home Assistant 2026.12 / 2027.6+ ready**: Uses Home Assistant's supported Supervisor client (`get_supervisor_client(hass)`) instead of the deprecated `SUPERVISOR_TOKEN` over TCP.
 - **Epson ESC/P-R 1.8.8 built in**: Compiles GPL-2.0+ `epson-inkjet-printer-escpr` 1.8.8 for both `amd64` and `aarch64`, adding out-of-the-box support for newer Epson EcoTank printers such as the **Epson ET-2860**.
 - **Color / multi-cartridge ink & toner sensors**: Walks the full SNMP Printer-MIB supplies table to expose individual sensors per cartridge or ink tank (Black, Cyan, Magenta, Yellow, Drum, etc.).
 - **Home Assistant button controls**: Adds **Print test page**, **Cancel all jobs**, and **Refresh status** buttons per printer device.
-- **Side-by-side installable**: Uses `swegu_airprint` domain/slug, port `8199`, `_swegu-airprint._tcp`, and `/share/swegu_airprint/drivers`.
+- **Side-by-side installable**: Uses `airprint_bridge` domain/slug, port `8199`, `_airprint-br._tcp`, and `/share/airprint_bridge/drivers`.
 
 ## Does my printer need this?
 
@@ -45,7 +45,7 @@ Open your printer's web interface (`http://<printer-ip>`) and verify these netwo
 
 ## Install
 
-Two pieces: the **Swegu AirPrint** add-on (the print server) and the **Swegu AirPrint** integration (the setup screens, sensors, and buttons).
+Two pieces: the **AirPrint Bridge** add-on (the print server) and the **AirPrint Bridge** integration (the setup screens, sensors, and buttons).
 
 **1. Add-on** — Settings → Add-ons → Add-on Store → ⋮ → **Repositories** → add:
 
@@ -53,11 +53,11 @@ Two pieces: the **Swegu AirPrint** add-on (the print server) and the **Swegu Air
 https://github.com/Swegu/ha-airprint
 ```
 
-Install **Swegu AirPrint** and start it. A prebuilt image is pulled — `amd64` and `aarch64`, nothing is compiled on your machine.
+Install **AirPrint Bridge** and start it. A prebuilt image is pulled — `amd64` and `aarch64`, nothing is compiled on your machine.
 
-**2. Integration** — add this repository to [HACS](https://hacs.xyz) as an Integration, install **Swegu AirPrint**, then restart Home Assistant. (Or copy `custom_components/swegu_airprint` into your `config` folder and restart.)
+**2. Integration** — add this repository to [HACS](https://hacs.xyz) as an Integration, install **AirPrint Bridge**, then restart Home Assistant. (Or copy `custom_components/airprint_bridge` into your `config` folder and restart.)
 
-**3. Add your printer** — Home Assistant finds the add-on automatically and shows a **Swegu AirPrint** card under Settings → Devices & Services. Click **Add**. Your printer is already filled in:
+**3. Add your printer** — Home Assistant finds the add-on automatically and shows a **AirPrint Bridge** card under Settings → Devices & Services. Click **Add**. Your printer is already filled in:
 
 | Field | |
 | --- | --- |
@@ -107,7 +107,7 @@ A `.deb`, a `.ppd` or a vendor `.tar.gz` all work — for a tarball, the package
 
 Any URL works, so **host the driver yourself** if you can. Vendor links are usually version-pinned and break when the vendor ships an update.
 
-**Or drop the file in.** Put a `.deb`, `.ppd` or `.tar.gz` into `/share/swegu_airprint/drivers` (Home Assistant's *share* folder, reachable with the Samba or File Editor add-on). It is installed on start.
+**Or drop the file in.** Put a `.deb`, `.ppd` or `.tar.gz` into `/share/airprint_bridge/drivers` (Home Assistant's *share* folder, reachable with the Samba or File Editor add-on). It is installed on start.
 
 If nothing matches your printer, the add-on says so in its log and skips it, rather than setting up a queue that cannot print.
 

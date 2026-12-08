@@ -1,9 +1,9 @@
-name: Swegu AirPrint
+name: AirPrint Bridge
 version: "1.13.2"
-slug: swegu_airprint
+slug: airprint_bridge
 description: AirPrint bridge for network printers with Epson ESC/P-R 1.8.8, CMYK supplies, and HA controls
 url: https://github.com/Swegu/ha-airprint
-image: ghcr.io/swegu/ha-airprint/swegu_airprint
+image: ghcr.io/swegu/ha-airprint/airprint_bridge
 arch:
   - amd64
   - aarch64
@@ -15,7 +15,7 @@ homeassistant_api: true
 ports:
   8199/tcp: 8199
 ports_description:
-  8199/tcp: Printer status and control API, used by the Swegu AirPrint integration
+  8199/tcp: Printer status and control API, used by the AirPrint Bridge integration
 map:
   - addon_config:rw
   - share:rw

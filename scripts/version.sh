@@ -20,14 +20,14 @@ if [ -n "$(git status --porcelain)" ]; then
 	exit 1
 fi
 
-sed -i.bak -E "s/^version: \".*\"/version: \"${VERSION}\"/" swegu_airprint/config.yaml
-rm -f swegu_airprint/config.yaml.bak
+sed -i.bak -E "s/^version: \".*\"/version: \"${VERSION}\"/" airprint_bridge/config.yaml
+rm -f airprint_bridge/config.yaml.bak
 
 python3 - "${VERSION}" <<'PY'
 import json
 import sys
 
-path = "custom_components/swegu_airprint/manifest.json"
+path = "custom_components/airprint_bridge/manifest.json"
 manifest = json.load(open(path))
 manifest["version"] = sys.argv[1]
 
@@ -36,9 +36,9 @@ with open(path, "w") as file:
     file.write("\n")
 PY
 
-git add swegu_airprint/config.yaml custom_components/swegu_airprint/manifest.json
+git add airprint_bridge/config.yaml custom_components/airprint_bridge/manifest.json
 git commit -m "chore: version ${VERSION}"
-git tag -a "v${VERSION}" -m "Swegu AirPrint ${VERSION}"
+git tag -a "v${VERSION}" -m "AirPrint Bridge ${VERSION}"
 
 echo
 echo "Tagged v${VERSION}. Push it to build and publish:"

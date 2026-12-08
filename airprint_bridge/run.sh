@@ -110,6 +110,6 @@ cupsctl --share-printers
 
 /monitor.sh &
 python3 /api.py >/dev/null 2>&1 &
-avahi-publish -s "Swegu AirPrint add-on" _swegu-airprint._tcp 8199 >/dev/null 2>&1 &
+avahi-publish -s "AirPrint Bridge add-on" _airprint-br._tcp 8199 >/dev/null 2>&1 &
 
 wait "${CUPSD_PID}"

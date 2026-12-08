@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import types
 
-from custom_components.swegu_airprint.binary_sensor import (
+from custom_components.airprint_bridge.binary_sensor import (
     AirPrintOnline,
     AirPrintProblem,
 )
-from custom_components.swegu_airprint.const import device_id, device_name, label
-from custom_components.swegu_airprint.sensor import (
+from custom_components.airprint_bridge.const import device_id, device_name, label
+from custom_components.airprint_bridge.sensor import (
     AirPrintJobs,
     AirPrintPages,
     AirPrintStatus,
@@ -83,8 +83,8 @@ def test_zeroconf_service_type_is_rfc6763_valid():
     from pathlib import Path
 
     root = Path(__file__).resolve().parent.parent
-    manifest = json.loads((root / "custom_components/swegu_airprint/manifest.json").read_text())
-    run_sh = (root / "swegu_airprint/run.sh").read_text()
+    manifest = json.loads((root / "custom_components/airprint_bridge/manifest.json").read_text())
+    run_sh = (root / "airprint_bridge/run.sh").read_text()
 
     for service in manifest["zeroconf"]:
         assert service.startswith("_") and service.endswith("._tcp.local.")

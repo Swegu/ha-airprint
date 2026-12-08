@@ -1,15 +1,15 @@
 # CLAUDE.md
 
-**Swegu AirPrint** — an AirPrint bridge for Home Assistant (forked from `aaronfagan/ha-airprint` with distinct identifiers so it can be installed alongside upstream), in two halves:
+**AirPrint Bridge** — an AirPrint bridge for Home Assistant (forked from `aaronfagan/ha-airprint` with distinct identifiers so it can be installed alongside upstream), in two halves:
 
-- **`swegu_airprint/`** — the add-on. CUPS 2.4 + Avahi + Epson ESC/P-R 1.8.8 + free drivers + `/api.py`. Published as `ghcr.io/swegu/ha-airprint/swegu_airprint`.
-- **`custom_components/swegu_airprint/`** — the integration (domain `swegu_airprint`). The setup screens, sensors, and control buttons.
+- **`airprint_bridge/`** — the add-on. CUPS 2.4 + Avahi + Epson ESC/P-R 1.8.8 + free drivers + `/api.py`. Published as `ghcr.io/swegu/ha-airprint/airprint_bridge`.
+- **`custom_components/airprint_bridge/`** — the integration (domain `airprint_bridge`). The setup screens, sensors, and control buttons.
 
 The integration **owns the printer list** and writes it into the add-on's options through Home Assistant's Supervisor client (`get_supervisor_client(hass)`). Anything hand-edited in the add-on's YAML is overwritten on the next sync — printer settings belong in the integration's form.
 
 ## Why two pieces
 
-The split was arrived at the hard way; do not relitigate it. An add-on's options only render a friendly form for a **flat** schema, so a list of printers collapses to a raw YAML editor, and add-ons cannot offer Home Assistant selectors. Entities pushed from an add-on via the REST states API are not registry entities, so they get no Areas and cannot be renamed. Only an **integration** gives proper registry entities (a device per printer, renameable, assignable to Areas) with no MQTT broker. So the integration owns the UI and the entities; the add-on is just the print engine plus a status/control API. The integration auto-discovers the add-on from an mDNS advert (`_swegu-airprint._tcp`) and drives it through Home Assistant's Supervisor client, the same pattern Z-Wave JS uses.
+The split was arrived at the hard way; do not relitigate it. An add-on's options only render a friendly form for a **flat** schema, so a list of printers collapses to a raw YAML editor, and add-ons cannot offer Home Assistant selectors. Entities pushed from an add-on via the REST states API are not registry entities, so they get no Areas and cannot be renamed. Only an **integration** gives proper registry entities (a device per printer, renameable, assignable to Areas) with no MQTT broker. So the integration owns the UI and the entities; the add-on is just the print engine plus a status/control API. The integration auto-discovers the add-on from an mDNS advert (`_airprint-br._tcp`) and drives it through Home Assistant's Supervisor client, the same pattern Z-Wave JS uses.
 
 ## How it works
 
